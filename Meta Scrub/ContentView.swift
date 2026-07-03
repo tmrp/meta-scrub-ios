@@ -2,20 +2,27 @@
 //  ContentView.swift
 //  Meta Scrub
 //
-//  Created by Timothy Peterson on 03/07/2026.
-//
 
 import SwiftUI
 
 struct ContentView: View {
+    @State private var model = AppModel()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            Group {
+                if model.items.isEmpty {
+                    WelcomeView(model: model)
+                } else {
+                    ItemListView(model: model)
+                }
+            }
         }
-        .padding()
+        .onChange(of: model.selection) { _, newValue in
+            guard !newValue.isEmpty else { return }
+            Task { await model.importSelection() }
+        }
+        .sensoryFeedback(.success, trigger: model.completionPulse)
     }
 }
 
